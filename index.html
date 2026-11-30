@@ -46,7 +46,7 @@
         </div>
 
         <div class="bg-white text-slate-900 rounded-xl px-5 py-3.5 shadow-md border border-white/40 shrink-0 min-w-[175px]">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Kandidat</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Candidates</div>
           <div id="totalCandidates" class="text-2xl sm:text-3xl font-extrabold text-[#0b5c8a] leading-tight mt-0.5">0</div>
         </div>
       </div>
@@ -157,7 +157,7 @@
                 <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${badgeStyle}">#${rankNum}</span>
                 <span class="text-xs font-bold text-slate-400">-</span>
               </div>
-              <div class="text-xs font-medium text-slate-400 mt-2.5">Belum ada nilai</div>
+              <div class="text-xs font-medium text-slate-400 mt-2.5">No Scores Yet</div>
             </div>
           `;
         }
@@ -181,7 +181,7 @@
       if (!list.length) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-8 px-4 text-center text-slate-400">Tidak ada data peserta yang sesuai.</td>
+            <td colspan="7" class="py-8 px-4 text-center text-slate-400">None.</td>
           </tr>
         `;
         return;
@@ -197,8 +197,8 @@
 
         const certBtn = cert
           ? `<a href="${escapeHtml(cert)}" target="_blank" rel="noopener noreferrer"
-               class="inline-block px-3 py-1 rounded-md bg-[#0e78a8] hover:bg-[#09597d] text-white text-xs font-bold transition">Lihat</a>`
-          : `<span class="text-xs text-slate-400 italic">Tidak ada</span>`;
+               class="inline-block px-3 py-1 rounded-md bg-[#0e78a8] hover:bg-[#09597d] text-white text-xs font-bold transition">View Certificate</a>`
+          : `<span class="text-xs text-slate-400 italic">None</span>`;
 
         const encodedQuery = new URLSearchParams({
           no,
