@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Database Calon YEP 2026</title>
+  <title>2026 YEP Candidate Database</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -37,11 +37,11 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/20 text-sky-50 mb-2">
-            Rekapitulasi Kandidat Terdaftar
+            Registered Candidates Summary
           </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Database Calon YEP 2026</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">2026 YEP Candidate Database</h1>
           <p class="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl">
-            Pantau data nama, NIP, latar belakang pendidikan, pekerjaan saat ini, akses langsung sertifikat peserta, dan klik tombol Input untuk membuka halaman penilaian.
+          Monitor participant names, employee IDs (NIP), educational backgrounds, and current roles, access certificates directly, and click Input to open the assessment page.
           </p>
         </div>
 
@@ -59,13 +59,13 @@
     <section class="bg-white rounded-xl border border-slate-200/90 p-4 sm:p-5 shadow-xs">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
         <div>
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-800">5 Urutan Peserta Nilai Tertinggi</h2>
-          <p class="text-xs text-slate-500">Diurutkan otomatis dari rata-rata nilai 3 juri pada sheet Hasil Penjurian.</p>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Top 5 Highest-Scoring Participants</h2>
+          <p class="text-xs text-slate-500">Automatically sorted by the average score of 3 judges from the Judging Results sheet.</p>
         </div>
       </div>
 
       <div id="top5Container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-400">Memuat peringkat...</div>
+        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-400">Loading...</div>
       </div>
     </section>
 
@@ -78,9 +78,9 @@
 
         <select id="certFilter" onchange="filterCandidates()"
           class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white font-medium text-slate-700 focus:outline-none focus:border-[#0e78a8]">
-          <option value="all">Semua Status Sertifikat</option>
-          <option value="has">Sertifikat Tersedia</option>
-          <option value="none">Belum Ada Sertifikat</option>
+          <option value="all">All Certificate Statuses</option>
+          <option value="has">Certificate Available</option>
+          <option value="none">No Certificate Yet</option>
         </select>
       </div>
 
@@ -93,20 +93,20 @@
               <th class="py-3 px-4">NIP</th>
               <th class="py-3 px-4">Education</th>
               <th class="py-3 px-4">Job</th>
-              <th class="py-3 px-4 text-center">Sertifikat</th>
+              <th class="py-3 px-4 text-center">Certificate</th>
               <th class="py-3 px-4 text-center">Input</th>
             </tr>
           </thead>
           <tbody id="candidateTableBody" class="divide-y divide-slate-200">
             <tr>
-              <td colspan="7" class="py-8 px-4 text-center text-slate-400">Memuat data kandidat...</td>
+              <td colspan="7" class="py-8 px-4 text-center text-slate-400">Loading data...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="px-4 sm:px-5 py-3 bg-[#f8fbfd] border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span id="tableCountInfo">Menampilkan 0 dari 0 data</span>
+        <span id="tableCountInfo">Showing 0 of 0 entries</span>
         <span class="font-semibold text-[#0b5c8a]">YEP 2026</span>
       </div>
     </section>
@@ -114,7 +114,7 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-    Dashboard Calon YEP 2026 &middot; Terhubung dengan Google Sheets &amp; Google Apps Script
+   2026 YEP Candidate Dashboard &middot; Connected &amp; Google Apps Script
   </footer>
 
   <script>
