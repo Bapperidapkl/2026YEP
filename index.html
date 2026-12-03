@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2026 YEP Candidate Database</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -89,13 +88,14 @@
             <option value="late">Terlambat</option>
           </select>
 
-          <button type="button" onclick="downloadExcel()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0b5c8a] hover:bg-[#084669] text-white text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer">
+          <a href="https://docs.google.com/spreadsheets/d/12zPoHMTKqfIkMXOUFhOq7Cqu4ukso_QQ_f9JUuka8jk/export?format=xlsx"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0b5c8a] hover:bg-[#084669] text-white text-xs sm:text-sm font-bold transition shadow-xs">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
             </svg>
             <span>Download Excel</span>
-          </button>
+          </a>
         </div>
       </div>
 
@@ -140,7 +140,6 @@
     const DEADLINE_MS = new Date('2026-12-04T23:59:59+07:00').getTime();
 
     let allCandidates = [];
-    let currentFilteredCandidates = [];
     let top5Ranking = [];
 
     function pickField(obj, keys, fallback = '-') {
@@ -257,7 +256,6 @@
     }
 
     function renderTable(list) {
-      currentFilteredCandidates = list;
       const tbody = document.getElementById('candidateTableBody');
       document.getElementById('tableCountInfo').textContent = `Menampilkan ${list.length} dari ${allCandidates.length} data`;
 
@@ -360,48 +358,6 @@
       });
 
       renderTable(filtered);
-    }
-
-    function downloadExcel() {
-      const rowsToExport = currentFilteredCandidates.map((c, idx) => {
-        const rawTime = pickField(c, ['timestamp', 'waktuInput', 'waktu_input', 'inputTime'], '-');
-        const formattedTime = formatDateTime(rawTime);
-        const late = isAfterDeadline(c, rawTime);
-        const numericTotal = getNumericTotalScore(c);
-        const missingText = getMissingJudgesText(c);
-
-        return {
-          'No': idx + 1,
-          'Name': pickField(c, ['name', 'Name', 'Nama'], '-'),
-          'NIP': pickField(c, ['nip', 'NIP'], '-'),
-          'Education': pickField(c, ['education', 'Education'], '-'),
-          'Job': pickField(c, ['job', 'Job'], '-'),
-          'Input Time': formattedTime,
-          'Status Waktu': late ? 'Terlambat' : 'Tepat Waktu',
-          'Total Score': numericTotal !== null ? formatScore(numericTotal) : 'Belum dinilai',
-          'Status Penilaian Juri': missingText || (numericTotal !== null ? 'Lengkap 3 Juri' : 'Belum dinilai: Juri 1, Juri 2, Juri 3')
-        };
-      });
-
-      const worksheet = XLSX.utils.json_to_sheet(rowsToExport);
-      worksheet['!cols'] = [
-        { wch: 6 },
-        { wch: 28 },
-        { wch: 22 },
-        { wch: 30 },
-        { wch: 38 },
-        { wch: 20 },
-        { wch: 16 },
-        { wch: 15 },
-        { wch: 32 }
-      ];
-
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'YEP 2026 Candidates');
-
-      const timeMode = document.getElementById('timeFilter').value;
-      const suffix = timeMode === 'ontime' ? '_Tepat_Waktu' : (timeMode === 'late' ? '_Terlambat' : '');
-      XLSX.writeFile(workbook, `2026_YEP_Candidate_Database${suffix}.xlsx`);
     }
 
     function escapeHtml(text) {
