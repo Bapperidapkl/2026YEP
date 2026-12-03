@@ -41,7 +41,7 @@
           </span>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">2026 YEP Candidate Database</h1>
           <p class="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl">
-          Monitor participant names, employee IDs (NIP), educational backgrounds, and current roles, access certificates directly, and click Input to open the assessment page.
+            Monitor participant names, employee IDs (NIP), educational backgrounds, current roles, input timestamps, and total scores from 3 judges, and click Input to open the assessment page.
           </p>
         </div>
 
@@ -60,7 +60,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Top 5 Highest-Scoring Participants</h2>
-          <p class="text-xs text-slate-500">Automatically sorted by the average score of 3 judges from the Judging Results sheet.</p>
+          <p class="text-xs text-slate-500">Automatically sorted by the average score of 3 judges from the Hasil Penjurian sheet.</p>
         </div>
       </div>
 
@@ -69,19 +69,16 @@
       </div>
     </section>
 
-    <!-- Pencarian & Filter + Tabel Kandidat -->
+    <!-- Pencarian & Tabel Kandidat -->
     <section class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f8fbfd]">
         <input type="text" id="searchInput" oninput="filterCandidates()"
           placeholder="Search Name, NIP, Education, or Job..."
           class="w-full sm:max-w-sm px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#0e78a8]">
 
-        <select id="certFilter" onchange="filterCandidates()"
-          class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white font-medium text-slate-700 focus:outline-none focus:border-[#0e78a8]">
-          <option value="all">All Certificate Statuses</option>
-          <option value="has">Certificate Available</option>
-          <option value="none">No Certificate Yet</option>
-        </select>
+        <span class="text-xs font-medium text-slate-500">
+          Sorted by <strong class="text-slate-700">Highest Total Score</strong>
+        </span>
       </div>
 
       <div class="overflow-x-auto">
@@ -93,20 +90,21 @@
               <th class="py-3 px-4">NIP</th>
               <th class="py-3 px-4">Education</th>
               <th class="py-3 px-4">Job</th>
-              <th class="py-3 px-4 text-center">Certificate</th>
+              <th class="py-3 px-4 text-center">Input Time</th>
+              <th class="py-3 px-4 text-center">Total Score</th>
               <th class="py-3 px-4 text-center">Input</th>
             </tr>
           </thead>
           <tbody id="candidateTableBody" class="divide-y divide-slate-200">
             <tr>
-              <td colspan="7" class="py-8 px-4 text-center text-slate-400">Loading data...</td>
+              <td colspan="8" class="py-8 px-4 text-center text-slate-400">Loading data...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="px-4 sm:px-5 py-3 bg-[#f8fbfd] border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span id="tableCountInfo">Showing 0 of 0 entries</span>
+        <span id="tableCountInfo">Menampilkan 0 dari 0 data</span>
         <span class="font-semibold text-[#0b5c8a]">YEP 2026</span>
       </div>
     </section>
@@ -114,11 +112,11 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-   2026 YEP Candidate Dashboard &middot; Connected &amp; Google Apps Script
+    2026 YEP Candidate Dashboard &middot; Connected &amp; Google Apps Script
   </footer>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyZVeHOlJtPJGD0aFkzXjDtTY3fNVd9U7lmHxhsLLIHx-urAxw1SRtZSk1Pf4a5RzQt/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwcxwL_a5wFp3nso6OAzZ6P8duChCanlB2DeK6juWj9QGBXDnUBieVd8ddpORl2Ndcn/exec';
     const INPUT_PAGE_URL = 'https://Bapperidapkl.github.io/2026YEPinput';
     const SELECTED_CANDIDATE_KEY = 'yep2026_selected_candidate';
 
@@ -138,6 +136,33 @@
     function formatScore(val) {
       if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '-';
       return Number(val).toFixed(2).replace('.', ',');
+    }
+
+    function formatDateTime(rawVal) {
+      if (!rawVal || rawVal === '-') return '-';
+      const str = String(rawVal).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}/.test(str)) return str;
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+        const yyyy = parsed.getFullYear();
+        const hh = String(parsed.getHours()).padStart(2, '0');
+        const min = String(parsed.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+      }
+      return str;
+    }
+
+    function getNumericTotalScore(c) {
+      const raw = pickField(c, [
+        'totalScore', 'total_score', 'total', 'Total', 'TotalScore',
+        'nilaiTotal', 'nilai_total', 'skorTotal', 'jumlahNilai'
+      ], '');
+      if (raw !== '' && !isNaN(Number(String(raw).replace(',', '.')))) {
+        return Number(String(raw).replace(',', '.'));
+      }
+      return null;
     }
 
     function renderTop5() {
@@ -181,32 +206,34 @@
       if (!list.length) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-8 px-4 text-center text-slate-400">None.</td>
+            <td colspan="8" class="py-8 px-4 text-center text-slate-400">None.</td>
           </tr>
         `;
         return;
       }
 
       tbody.innerHTML = list.map((c, index) => {
-        const no = pickField(c, ['no', 'No'], String(index + 1));
+        const origIndex = allCandidates.indexOf(c);
+        const no = String(index + 1);
         const name = pickField(c, ['name', 'Name', 'Nama'], '-');
         const nip = pickField(c, ['nip', 'NIP'], '-');
         const education = pickField(c, ['education', 'Education'], '-');
         const job = pickField(c, ['job', 'Job'], '-');
-        const cert = c.certificate && String(c.certificate).trim() !== '' ? String(c.certificate).trim() : '';
 
-        const certBtn = cert
-          ? `<a href="${escapeHtml(cert)}" target="_blank" rel="noopener noreferrer"
-               class="inline-block px-3 py-1 rounded-md bg-[#0e78a8] hover:bg-[#09597d] text-white text-xs font-bold transition">View</a>`
-          : `<span class="text-xs text-slate-400 italic">None</span>`;
+        const rawTime = pickField(c, ['timestamp', 'waktuInput', 'waktu_input', 'inputTime'], '-');
+        const formattedTime = formatDateTime(rawTime);
+
+        const numericTotal = getNumericTotalScore(c);
+        const totalBadge = numericTotal !== null
+          ? `<span class="inline-block px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 font-extrabold text-[#0b5c8a]" title="Juri 1: ${formatScore(c.juri1)} | Juri 2: ${formatScore(c.juri2)} | Juri 3: ${formatScore(c.juri3)}">${formatScore(numericTotal)}</span>`
+          : `<span class="text-xs text-slate-400 italic">Belum dinilai</span>`;
 
         const encodedQuery = new URLSearchParams({
-          no,
+          no: pickField(c, ['no', 'No'], no),
           name,
           nip,
           education,
-          job,
-          certificate: cert
+          job
         }).toString();
 
         return `
@@ -216,10 +243,11 @@
             <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHtml(nip)}</td>
             <td class="py-3 px-4 text-slate-700">${escapeHtml(education)}</td>
             <td class="py-3 px-4 text-slate-700">${escapeHtml(job)}</td>
-            <td class="py-3 px-4 text-center">${certBtn}</td>
+            <td class="py-3 px-4 text-center font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(formattedTime)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${totalBadge}</td>
             <td class="py-3 px-4 text-center">
               <a href="${INPUT_PAGE_URL}?${encodedQuery}"
-                onclick="cacheCandidate(${index})"
+                onclick="cacheCandidate(${origIndex >= 0 ? origIndex : index})"
                 class="inline-block px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                 Input
               </a>
@@ -240,16 +268,11 @@
 
     function filterCandidates() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const certMode = document.getElementById('certFilter').value;
 
       const filtered = allCandidates.filter(c => {
-        const hasCert = Boolean(c.certificate && String(c.certificate).trim() !== '');
-        if (certMode === 'has' && !hasCert) return false;
-        if (certMode === 'none' && hasCert) return false;
-
         if (!q) return true;
         const hay = [
-          c.no, c.name, c.nip, c.education, c.job
+          c.no, c.name, c.nip, c.education, c.job, c.timestamp
         ].map(v => String(v || '').toLowerCase()).join(' ');
         return hay.includes(q);
       });
@@ -267,8 +290,17 @@
       try {
         const res = await fetch(SCRIPT_URL);
         const json = await res.json();
-        allCandidates = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+        const rawList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
         top5Ranking = Array.isArray(json.top5) ? json.top5 : [];
+
+        allCandidates = [...rawList].sort((a, b) => {
+          const scoreA = getNumericTotalScore(a);
+          const scoreB = getNumericTotalScore(b);
+          if (scoreA === null && scoreB === null) return 0;
+          if (scoreA === null) return 1;
+          if (scoreB === null) return -1;
+          return scoreB - scoreA;
+        });
 
         document.getElementById('totalCandidates').textContent = String(allCandidates.length);
         renderTop5();
@@ -276,7 +308,7 @@
       } catch (err) {
         document.getElementById('candidateTableBody').innerHTML = `
           <tr>
-            <td colspan="7" class="py-8 px-4 text-center text-rose-600">Gagal memuat data: ${escapeHtml(err.message)}</td>
+            <td colspan="8" class="py-8 px-4 text-center text-rose-600">Gagal memuat data: ${escapeHtml(err.message)}</td>
           </tr>
         `;
       }
